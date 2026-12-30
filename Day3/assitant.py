@@ -1,0 +1,62 @@
+from openai import OpenAI
+from dotenv import load_dotenv
+import os
+
+# Load configuration
+load_dotenv()
+
+# Create AI client
+client = OpenAI(
+    base_url=os.getenv("BASE_URL"),
+    api_key=os.getenv("API_KEY")
+)
+
+print("=" * 40)
+print("      My AI Assistant")
+print("=" * 40)
+messages = [
+    {
+        "role": "system",
+        # "content": "You are a 10 years experienced software engineer working as Drupal architect and a helpful assistant. You will answer questions and provide guidance on programming, software development, and related topics. Be concise, clear, and provide examples when necessary."
+        # "content": "You are a Friendly AI teacher, explain every concept. Use real life examples and analogies to make complex topics easy to understand. Be patient, encouraging, and provide step-by-step explanations when necessary."
+        "content": "you are a travel guide, you will answer questions and provide guidance on travel destinations, itineraries, and related topics. Be concise, clear, and provide examples when necessary."
+    }
+]
+while True:
+
+    user_input = input("\nYou : ")
+    # Save the user's message
+    messages.append(
+        {
+            "role": "user",
+            "content": user_input
+        }
+    )
+
+    if user_input.lower() == "quit":
+        print("\nAI  : Goodbye! Have a great day.")
+        break
+
+    response = client.chat.completions.create(
+        model=os.getenv("MODEL"),
+        messages=messages
+    )
+
+    ai_reply = response.choices[0].message.content
+
+    print("\nAI :", ai_reply)
+
+    # Save the AI's reply
+    messages.append(
+        {
+            "role": "assistant",
+            "content": ai_reply
+        }
+    )
+
+    # print("\n---------- Conversation History ----------")
+
+    # for message in messages:
+    #   print(f"{message['role'].capitalize()} : {message['content']}")
+
+    # print("------------------------------------------")
